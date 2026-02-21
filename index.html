@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎂 Cake on Crate</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FDF6EC;
+    --warm: #F5E6D3;
+    --blush: #E8C4A0;
+    --caramel: #C68642;
+    --choco: #3D1C02;
+    --dark: #1A0A00;
+    --rose: #D4836A;
+    --sage: #7A9E7E;
+    --status-pending: #F0B429;
+    --status-partial: #E07B39;
+    --status-paid: #7A9E7E;
+    --status-ready: #5B8DB8;
+    --status-done: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #1A0A00;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    gap: 32px;
+    padding: 32px 16px;
+    flex-wrap: wrap;
+  }
+
+  /* === DEVICE SHELL === */
+  .device {
+    width: 375px;
+    height: 812px;
+    background: var(--cream);
+    border-radius: 48px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.1);
+    flex-shrink: 0;
+  }
+
+  .device-notch {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 126px; height: 34px;
+    background: #1A0A00;
+    border-radius: 0 0 20px 20px;
+    z-index: 100;
+  }
+
+  /* === SCREENS === */
+  .screen {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: none;
+    flex-direction: column;
+    background: var(--cream);
+    scrollbar-width: none;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.active { display: flex; }
+
+  /* === COMMON COMPONENTS === */
+  .status-bar {
+    height: 44px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 24px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--choco);
+    flex-shrink: 0;
+  }
+
+  .page-header {
+    padding: 8px 24px 20px;
+    flex-shrink: 0;
+  }
+
+  .page-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: var(--choco);
+    line-height: 1.1;
+  }
+
+  .page-header p {
+    font-size: 13px;
+    color: var(--caramel);
+    margin-top: 3px;
+  }
+
+  /* === BOTTOM NAV === */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 80px;
+    background: var(--choco);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 8px 16px;
+    border-radius: 24px 24px 0 0;
+    z-index: 50;
+  }
+
+  .nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 12px;
+    transition: all 0.2s;
+    color: rgba(255,255,255,0.4);
+    font-size: 10px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .nav-btn.active { color: var(--blush); }
+  .nav-btn svg { width: 22px; height: 22px; }
+
+  .nav-fab {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--caramel), var(--rose));
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 20px rgba(198,134,66,0.5);
+    transition: transform 0.2s;
+    margin-bottom: 8px;
+  }
+
+  .nav-fab:hover { transform: scale(1.05); }
+  .nav-fab svg { width: 26px; height: 26px; color: white; }
+
+  /* === CARDS === */
+  .card {
+    background: white;
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 2px 12px rgba(61,28,2,0.06);
+  }
+
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 14px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--caramel), var(--rose));
+    color: white;
+    box-shadow: 0 4px 16px rgba(198,134,66,0.35);
+  }
+
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(198,134,66,0.45); }
+
+  .btn-outline {
+    background: var(--warm);
+    color: var(--choco);
+    border: 1.5px solid var(--blush);
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-pending { background: #FFF3CD; color: #856404; }
+  .badge-partial { background: #FFE8D6; color: #8A3000; }
+  .badge-paid { background: #D1F0D1; color: #2A6B2A; }
+  .badge-ready { background: #D0E8F5; color: #1A5280; }
+
+  /* ========================
+     SCREEN 1: DASHBOARD / HOME
+  ======================== */
+  #screen-home .hero-card {
+    margin: 0 16px;
+    background: linear-gradient(135deg, var(--choco) 0%, #6B2F0A 100%);
+    border-radius: 24px;
+    padding: 20px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #screen-home .hero-card::before {
+    content: '🎂';
+    position: absolute;
+    right: -10px; top: -10px;
+    font-size: 90px;
+    opacity: 0.15;
+  }
+
+  #screen-home .hero-card .branch-tag {
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+
+  #screen-home .hero-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+
+  #screen-home .hero-card .amount {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -1px;
+  }
+
+  #screen-home .hero-card .sub { font-size: 12px; opacity: 0.6; margin-top: 2px; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin: 12px 16px 0;
+  }
+
+  .stat-box {
+    background: white;
+    border-radius: 16px;
+    padding: 14px 12px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(61,28,2,0.05);
+  }
+
+  .stat-box .val {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--choco);
+    font-weight: 700;
+  }
+
+  .stat-box .lbl {
+    font-size: 10px;
+    color: #999;
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--choco);
+    padding: 16px 16px 10px;
+  }
+
+  .order-item {
+    background: white;
+    border-radius: 16px;
+    padding: 14px;
+    margin: 0 16px 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(61,28,2,0.05);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .order-item:hover { transform: translateX(2px); }
+
+  .order-icon {
+    width: 46px; height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .order-icon.choco { background: #F5E6D3; }
+  .order-icon.vanilla { background: #FFFBEC; }
+  .order-icon.strawberry { background: #FCEEF0; }
+
+  .order-info { flex: 1; min-width: 0; }
+  .order-name { font-weight: 600; color: var(--choco); font-size: 14px; }
+  .order-customer { font-size: 12px; color: #999; margin-top: 1px; }
+
+  .order-right { text-align: right; flex-shrink: 0; }
+  .order-amount { font-weight: 700; color: var(--caramel); font-size: 15px; }
+  .order-balance { font-size: 11px; color: var(--rose); margin-top: 2px; }
+
+  /* ========================
+     SCREEN 2: NEW ORDER FORM
+  ======================== */
+  #screen-neworder {
+    background: var(--cream);
+  }
+
+  .form-section { padding: 0 16px; margin-bottom: 16px; }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--caramel);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    margin-bottom: 6px;
+  }
+
+  .field-input {
+    width: 100%;
+    background: white;
+    border: 1.5px solid var(--blush);
+    border-radius: 14px;
+    padding: 13px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--choco);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field-input:focus { border-color: var(--caramel); }
+
+  .field-input.prefilled { color: var(--choco); background: white; }
+
+  .amount-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .payment-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1.5px solid var(--blush);
+    background: white;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--choco);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .chip.selected {
+    background: var(--choco);
+    border-color: var(--choco);
+    color: white;
+  }
+
+  .balance-preview {
+    background: linear-gradient(135deg, #FFF8F0, #FFEEDD);
+    border: 1.5px solid var(--blush);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin: 0 16px;
+  }
+
+  .balance-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .balance-row:last-child { margin-bottom: 0; border-top: 1px dashed var(--blush); padding-top: 6px; margin-top: 6px; }
+  .balance-row .lbl { font-size: 13px; color: #888; }
+  .balance-row .val { font-weight: 600; color: var(--choco); }
+  .balance-row .val.balance { color: var(--rose); font-size: 18px; }
+
+  /* ========================
+     SCREEN 3: ORDER DETAIL
+  ======================== */
+  .detail-hero {
+    background: linear-gradient(160deg, var(--choco), #6B2F0A);
+    padding: 44px 24px 32px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .detail-hero::after {
+    content: '🎂';
+    position: absolute;
+    right: 20px; bottom: -10px;
+    font-size: 80px;
+    opacity: 0.15;
+  }
+
+  .detail-hero .order-no {
+    font-size: 12px;
+    opacity: 0.5;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .detail-hero h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    margin: 6px 0 4px;
+  }
+
+  .detail-hero .customer { font-size: 14px; opacity: 0.7; }
+
+  .detail-body { padding: 16px; }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .info-box {
+    background: white;
+    border-radius: 14px;
+    padding: 12px;
+  }
+
+  .info-box .key { font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .info-box .val { font-weight: 600; color: var(--choco); font-size: 15px; }
+  .info-box .val.green { color: var(--sage); }
+  .info-box .val.rose { color: var(--rose); }
+
+  .payment-history {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .payment-history h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--choco);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .pay-entry {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #F5F5F5;
+  }
+
+  .pay-entry:last-child { border-bottom: none; }
+
+  .pay-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--caramel);
+    flex-shrink: 0;
+  }
+
+  .pay-entry .info { flex: 1; }
+  .pay-entry .info .type { font-size: 13px; font-weight: 500; color: var(--choco); }
+  .pay-entry .info .date { font-size: 11px; color: #999; }
+  .pay-entry .amount { font-weight: 600; color: var(--sage); font-size: 14px; }
+
+  /* ========================
+     SCREEN 4: REPORTS
+  ======================== */
+  #screen-reports .header-area {
+    background: linear-gradient(135deg, var(--choco), #6B2F0A);
+    padding: 44px 24px 24px;
+    color: white;
+  }
+
+  #screen-reports .header-area h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: white;
+  }
+
+  #screen-reports .header-area p { font-size: 13px; opacity: 0.6; margin-top: 4px; }
+
+  .date-filter {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+
+  .date-chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: white;
+    border: 1.5px solid var(--blush);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    color: var(--choco);
+    transition: all 0.2s;
+  }
+
+  .date-chip.active {
+    background: var(--choco);
+    border-color: var(--choco);
+    color: white;
+  }
+
+  .total-card {
+    margin: 0 16px 12px;
+    background: linear-gradient(135deg, var(--caramel), var(--rose));
+    border-radius: 20px;
+    padding: 18px;
+    color: white;
+  }
+
+  .total-card .lbl { font-size: 12px; opacity: 0.75; }
+  .total-card .amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin: 4px 0;
+  }
+
+  .total-card .meta { font-size: 12px; opacity: 0.7; }
+
+  .branch-card {
+    background: white;
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin: 0 16px 10px;
+    box-shadow: 0 2px 8px rgba(61,28,2,0.05);
+  }
+
+  .branch-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .branch-name {
+    font-weight: 600;
+    color: var(--choco);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .branch-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  .branch-total {
+    font-weight: 700;
+    color: var(--caramel);
+    font-size: 16px;
+  }
+
+  .progress-bar {
+    height: 8px;
+    background: var(--warm);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--caramel), var(--rose));
+    transition: width 0.6s ease;
+  }
+
+  .branch-stats {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: #999;
+  }
+
+  .branch-stats span strong { color: var(--choco); }
+
+  /* ========================
+     BACK OFFICE PREVIEW
+  ======================== */
+  .backoffice {
+    width: 720px;
+    background: #F8F4EF;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.4);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    height: 812px;
+  }
+
+  .bo-topbar {
+    background: var(--choco);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .bo-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white;
+  }
+
+  .bo-logo span:first-child {
+    font-size: 22px;
+  }
+
+  .bo-logo strong {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+  }
+
+  .bo-logo small {
+    font-size: 11px;
+    opacity: 0.5;
+    display: block;
+    line-height: 1;
+  }
+
+  .bo-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+  }
+
+  .bo-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--caramel);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: white;
+  }
+
+  .bo-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .bo-sidebar {
+    width: 180px;
+    background: #2C1004;
+    padding: 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .bo-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.45);
+    cursor: pointer;
+    border-radius: 0;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+  }
+
+  .bo-nav.active {
+    color: var(--blush);
+    background: rgba(255,255,255,0.05);
+    border-left-color: var(--caramel);
+  }
+
+  .bo-nav svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  .bo-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    scrollbar-width: none;
+  }
+
+  .bo-content::-webkit-scrollbar { display: none; }
+
+  .bo-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .kpi {
+    background: white;
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 1px 6px rgba(61,28,2,0.06);
+  }
+
+  .kpi .kpi-icon {
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+
+  .kpi .kpi-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--choco);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .kpi .kpi-lbl { font-size: 11px; color: #999; margin-top: 2px; }
+  .kpi .kpi-delta { font-size: 11px; color: var(--sage); margin-top: 4px; font-weight: 600; }
+
+  .bo-two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .bo-card {
+    background: white;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 1px 6px rgba(61,28,2,0.06);
+  }
+
+  .bo-card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--choco);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .bo-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .bo-table th {
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #bbb;
+    padding: 0 8px 8px;
+    font-weight: 600;
+  }
+
+  .bo-table td {
+    padding: 9px 8px;
+    font-size: 12px;
+    color: var(--choco);
+    border-bottom: 1px solid #F5F0EB;
+  }
+
+  .bo-table tr:last-child td { border-bottom: none; }
+
+  .bo-table td .customer { font-weight: 600; }
+  .bo-table td .branch-tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    background: var(--warm);
+    color: var(--caramel);
+    font-weight: 600;
+  }
+
+  /* Mini bar chart */
+  .mini-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 70px;
+    margin-top: 4px;
+  }
+
+  .chart-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .chart-bar {
+    width: 100%;
+    border-radius: 6px 6px 0 0;
+    background: linear-gradient(180deg, var(--caramel), var(--rose));
+    min-height: 4px;
+    transition: height 0.5s ease;
+  }
+
+  .chart-lbl { font-size: 9px; color: #bbb; white-space: nowrap; }
+
+  .branch-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid #F5F0EB;
+  }
+
+  .branch-row:last-child { border-bottom: none; }
+  .branch-row .b-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .branch-row .b-name { font-size: 13px; font-weight: 500; color: var(--choco); flex: 1; }
+  .branch-row .b-bar-wrap { width: 80px; height: 6px; background: #F0EBE5; border-radius: 3px; overflow: hidden; }
+  .branch-row .b-bar { height: 100%; border-radius: 3px; }
+  .branch-row .b-val { font-size: 12px; font-weight: 600; color: var(--caramel); width: 64px; text-align: right; }
+
+  /* === SCROLLBAR CONTENT PADDING FOR NAV === */
+  .screen-content { padding-bottom: 90px; }
+
+  /* Labels */
+  .label-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    text-align: center;
+    margin-top: 12px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--choco);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    z-index: 200;
+    transition: transform 0.3s ease;
+    pointer-events: none;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- ===== MOBILE DEVICE ===== -->
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <div class="label-title">📱 Mobile POS App</div>
+  <div class="device">
+    <div class="device-notch"></div>
+    <div class="toast" id="toast">✅ Order saved!</div>
+
+    <!-- SCREEN: HOME / ORDERS -->
+    <div class="screen active" id="screen-home">
+      <div class="status-bar">
+        <span>9:41</span>
+        <span>⚡ 🔋</span>
+      </div>
+
+      <div style="padding:0 16px 12px;display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:12px;color:#999">Good morning,</div>
+          <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--choco);font-weight:700">Branch 1 – Name1 🎂</div>
+        </div>
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--caramel);display:flex;align-items:center;justify-content:center;color:white;font-size:16px">M</div>
+      </div>
+
+      <div class="screen-content">
+        <!-- Hero card -->
+        <div class="hero-card" id="screen-home">
+          <div class="branch-tag">📍 Feb 21, 2026 — Today</div>
+          <h2>Today's Revenue</h2>
+          <div class="amount">₱ 18,450</div>
+          <div class="sub">Down payments collected: ₱ 9,200</div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="val">12</div>
+            <div class="lbl">Orders</div>
+          </div>
+          <div class="stat-box">
+            <div class="val">3</div>
+            <div class="lbl">Pending</div>
+          </div>
+          <div class="stat-box">
+            <div class="val">2</div>
+            <div class="lbl">Ready</div>
+          </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="section-title">Recent Orders</div>
+
+        <div class="order-item" onclick="showScreen('screen-detail')">
+          <div class="order-icon choco">🎂</div>
+          <div class="order-info">
+            <div class="order-name">Chocolate Truffle 6"</div>
+            <div class="order-customer">Maria Santos · Pickup Feb 23</div>
+            <div style="margin-top:4px"><span class="status-badge badge-partial">Partial</span></div>
+          </div>
+          <div class="order-right">
+            <div class="order-amount">₱4,500</div>
+            <div class="order-balance">Bal: ₱2,000</div>
+          </div>
+        </div>
+
+        <div class="order-item">
+          <div class="order-icon vanilla">🍰</div>
+          <div class="order-info">
+            <div class="order-name">Vanilla Dream Wedding</div>
+            <div class="order-customer">Jose Reyes · Pickup Feb 28</div>
+            <div style="margin-top:4px"><span class="status-badge badge-pending">Pending DP</span></div>
+          </div>
+          <div class="order-right">
+            <div class="order-amount">₱12,000</div>
+            <div class="order-balance">Bal: ₱12,000</div>
+          </div>
+        </div>
+
+        <div class="order-item">
+          <div class="order-icon strawberry">🍓</div>
+          <div class="order-info">
+            <div class="order-name">Strawberry Shortcake</div>
+            <div class="order-customer">Ana Lim · Pickup Feb 22</div>
+            <div style="margin-top:4px"><span class="status-badge badge-paid">Fully Paid</span></div>
+          </div>
+          <div class="order-right">
+            <div class="order-amount">₱3,200</div>
+            <div class="order-balance" style="color:var(--sage)">Bal: ₱0</div>
+          </div>
+        </div>
+
+        <div class="order-item">
+          <div class="order-icon choco">🎂</div>
+          <div class="order-info">
+            <div class="order-name">Red Velvet 8"</div>
+            <div class="order-customer">Carlo M. · Pickup Feb 22</div>
+            <div style="margin-top:4px"><span class="status-badge badge-ready">Ready</span></div>
+          </div>
+          <div class="order-right">
+            <div class="order-amount">₱5,800</div>
+            <div class="order-balance" style="color:var(--sage)">Bal: ₱0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Nav -->
+      <div class="bottom-nav">
+        <button class="nav-btn active" onclick="showScreen('screen-home')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+          Home
+        </button>
+        <button class="nav-btn" onclick="showScreen('screen-orders')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          Orders
+        </button>
+        <button class="nav-fab" onclick="showScreen('screen-neworder')">
+          <svg fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button class="nav-btn" onclick="showScreen('screen-reports')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          Reports
+        </button>
+        <button class="nav-btn">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          Profile
+        </button>
+      </div>
+    </div>
+
+    <!-- SCREEN: NEW ORDER -->
+    <div class="screen" id="screen-neworder">
+      <div style="background:var(--choco);padding:44px 16px 20px;flex-shrink:0">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <button onclick="showScreen('screen-home')" style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.1);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:white;font-size:18px">←</button>
+          <div>
+            <div style="font-family:'Playfair Display',serif;font-size:22px;color:white">New Order</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.5)">Branch 1 – Name1</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen-content" style="overflow-y:auto;flex:1;">
+
+        <div style="height:12px"></div>
+
+        <!-- Customer -->
+        <div class="form-section">
+          <div class="field-label">Customer Name</div>
+          <input class="field-input" type="text" placeholder="e.g. Maria Santos" />
+        </div>
+
+        <div class="form-section">
+          <div class="field-label">Contact Number</div>
+          <input class="field-input" type="tel" placeholder="+63 9xx xxx xxxx" />
+        </div>
+
+        <!-- Cake Details -->
+        <div style="padding:0 16px;margin-bottom:8px">
+          <div style="font-family:'Playfair Display',serif;font-size:16px;color:var(--choco)">Cake Details</div>
+        </div>
+
+        <div class="form-section">
+          <div class="field-label">Cake Name / Description</div>
+          <input class="field-input" type="text" placeholder="e.g. Chocolate Truffle 6 inches" />
+        </div>
+
+        <div class="form-section" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div>
+            <div class="field-label">Size</div>
+            <select class="field-input">
+              <option>4 inches</option>
+              <option>6 inches</option>
+              <option selected>8 inches</option>
+              <option>10 inches</option>
+              <option>Custom</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-label">Pickup Date</div>
+            <input class="field-input" type="date" value="2026-02-23" />
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="field-label">Special Notes</div>
+          <input class="field-input" type="text" placeholder="e.g. Happy Birthday Ana!" />
+        </div>
+
+        <!-- Amounts -->
+        <div style="padding:0 16px;margin-bottom:8px">
+          <div style="font-family:'Playfair Display',serif;font-size:16px;color:var(--choco)">Payment</div>
+        </div>
+
+        <div class="form-section amount-row">
+          <div>
+            <div class="field-label">Total Price (₱)</div>
+            <input class="field-input" type="number" placeholder="0.00" value="4500" id="totalPrice" oninput="updateBalance()" />
+          </div>
+          <div>
+            <div class="field-label">Down Payment (₱)</div>
+            <input class="field-input" type="number" placeholder="0.00" value="2500" id="downPayment" oninput="updateBalance()" />
+          </div>
+        </div>
+
+        <div class="balance-preview">
+          <div class="balance-row">
+            <span class="lbl">Total Price</span>
+            <span class="val" id="previewTotal">₱ 4,500.00</span>
+          </div>
+          <div class="balance-row">
+            <span class="lbl">Down Payment</span>
+            <span class="val" style="color:var(--sage)" id="previewDP">₱ 2,500.00</span>
+          </div>
+          <div class="balance-row">
+            <span class="lbl">Remaining Balance</span>
+            <span class="val balance" id="previewBal">₱ 2,000.00</span>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <!-- Payment Method -->
+        <div class="form-section">
+          <div class="field-label">Payment Method</div>
+          <div class="payment-chips">
+            <div class="chip selected" onclick="selectChip(this)">💵 Cash</div>
+            <div class="chip" onclick="selectChip(this)">📱 GCash</div>
+            <div class="chip" onclick="selectChip(this)">💳 Maya</div>
+            <div class="chip" onclick="selectChip(this)">🔲 QR Code</div>
+          </div>
+        </div>
+
+        <div style="padding:0 16px 16px">
+          <button class="btn btn-primary" style="width:100%" onclick="saveOrder()">
+            <svg width="18" height="18" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            Save Order & Record Payment
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN: ORDER DETAIL -->
+    <div class="screen" id="screen-detail">
+      <div class="detail-hero">
+        <button onclick="showScreen('screen-home')" style="background:rgba(255,255,255,0.1);border:none;cursor:pointer;color:white;font-size:18px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:12px">←</button>
+        <div class="order-no">#ORD-2026-0047</div>
+        <h2>Chocolate Truffle 6"</h2>
+        <div class="customer">👤 Maria Santos · 📞 09171234567</div>
+        <div style="margin-top:12px"><span class="status-badge" style="background:rgba(255,255,255,0.2);color:white">⏳ Partially Paid</span></div>
+      </div>
+
+      <div class="detail-body screen-content" style="overflow-y:auto">
+        <div class="info-grid">
+          <div class="info-box">
+            <div class="key">Branch</div>
+            <div class="val">Branch 1 – Name1</div>
+          </div>
+          <div class="info-box">
+            <div class="key">Pickup Date</div>
+            <div class="val">Feb 23, 2026</div>
+          </div>
+          <div class="info-box">
+            <div class="key">Total Price</div>
+            <div class="val">₱ 4,500</div>
+          </div>
+          <div class="info-box">
+            <div class="key">Paid So Far</div>
+            <div class="val green">₱ 2,500</div>
+          </div>
+          <div class="info-box" style="grid-column:1/-1">
+            <div class="key">Remaining Balance</div>
+            <div class="val rose" style="font-size:22px">₱ 2,000</div>
+          </div>
+        </div>
+
+        <div class="info-box" style="margin-bottom:12px">
+          <div class="key">Notes</div>
+          <div class="val" style="font-size:14px;margin-top:4px">Happy Birthday Maria! Extra roses on top. Dark chocolate preferred.</div>
+        </div>
+
+        <div class="payment-history">
+          <h3>Payment History</h3>
+          <div class="pay-entry">
+            <div class="pay-dot"></div>
+            <div class="info">
+              <div class="type">Down Payment – GCash</div>
+              <div class="date">Feb 21, 2026 · 10:30 AM</div>
+            </div>
+            <div class="amount">+₱2,500</div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;margin-bottom:10px" onclick="showToast('Payment recorded!')">
+          💳 Collect Balance (₱2,000)
+        </button>
+        <button class="btn btn-outline" style="width:100%;margin-bottom:10px">
+          🖨️ Print / Share Receipt
+        </button>
+        <button class="btn btn-outline" style="width:100%;color:var(--rose);border-color:var(--rose)">
+          ✏️ Edit Order
+        </button>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- SCREEN: ORDERS LIST -->
+    <div class="screen" id="screen-orders">
+      <div style="background:var(--choco);padding:44px 16px 20px;flex-shrink:0">
+        <div style="font-family:'Playfair Display',serif;font-size:24px;color:white">All Orders</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:2px">Branch 1 – Name1</div>
+        <div style="margin-top:12px;background:rgba(255,255,255,0.1);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:8px;color:rgba(255,255,255,0.6);font-size:13px">
+          🔍 Search orders...
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none;flex-shrink:0">
+        <div class="chip selected">All</div>
+        <div class="chip">Pending DP</div>
+        <div class="chip">Partial</div>
+        <div class="chip">Paid</div>
+        <div class="chip">Ready</div>
+        <div class="chip">Done</div>
+      </div>
+
+      <div class="screen-content" style="overflow-y:auto;flex:1">
+        <div class="order-item" onclick="showScreen('screen-detail')">
+          <div class="order-icon choco">🎂</div>
+          <div class="order-info">
+            <div class="order-name">Chocolate Truffle 6"</div>
+            <div class="order-customer">Maria Santos · Feb 23</div>
+            <div style="margin-top:4px"><span class="status-badge badge-partial">Partial</span></div>
+          </div>
+          <div class="order-right">
+            <div class="order-amount">₱4,500</div>
+            <div class="order-balance">Bal: ₱2,000</div>
+          </div>
+        </div>
+        <div class="order-item">
+          <div class="order-icon vanilla">🍰</div>
+          <div class="order-info">
+            <div class="order-name">Vanilla Dream Wedding</div>
+            <div class="order-customer">Jose Reyes · Feb 28</div>
+            <div style="margin-top:4px"><span class="status-badge badge-pending">Pending DP</span></div>
+          </div>
+          <div class="order-right">
+            <div class="order-amount">₱12,000</div>
+            <div class="order-balance">Bal: ₱12,000</div>
+          </div>
+        </div>
+        <div class="order-item">
+          <div class="order-icon strawberry">🍓</div>
+          <div class="order-info">
+            <div class="order-name">Strawberry Shortcake</div>
+            <div class="order-customer">Ana Lim · Feb 22</div>
+            <div style="margin-top:4px"><span class="status-badge badge-paid">Fully Paid</span></div>
+          </div>
+          <div class="order-right">
+            <div class="order-amount">₱3,200</div>
+            <div class="order-balance" style="color:var(--sage)">Bal: ₱0</div>
+          </div>
+        </div>
+        <div class="order-item">
+          <div class="order-icon choco">🎂</div>
+          <div class="order-info">
+            <div class="order-name">Red Velvet 8"</div>
+            <div class="order-customer">Carlo M. · Feb 22</div>
+            <div style="margin-top:4px"><span class="status-badge badge-ready">Ready</span></div>
+          </div>
+          <div class="order-right">
+            <div class="order-amount">₱5,800</div>
+            <div class="order-balance" style="color:var(--sage)">Bal: ₱0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="nav-btn" onclick="showScreen('screen-home')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+          Home
+        </button>
+        <button class="nav-btn active">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          Orders
+        </button>
+        <button class="nav-fab" onclick="showScreen('screen-neworder')">
+          <svg fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button class="nav-btn" onclick="showScreen('screen-reports')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          Reports
+        </button>
+        <button class="nav-btn">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          Profile
+        </button>
+      </div>
+    </div>
+
+    <!-- SCREEN: REPORTS -->
+    <div class="screen" id="screen-reports">
+      <div class="header-area">
+        <h1>Reports</h1>
+        <p>All 3 Branches · Real-time via Firebase</p>
+      </div>
+
+      <div class="date-filter">
+        <div class="date-chip">Today</div>
+        <div class="date-chip active">This Week</div>
+        <div class="date-chip">This Month</div>
+        <div class="date-chip">Custom</div>
+      </div>
+
+      <div class="screen-content" style="overflow-y:auto;flex:1">
+        <div class="total-card">
+          <div class="lbl">Total Revenue — All Branches</div>
+          <div class="amount">₱ 87,350</div>
+          <div class="meta">Down payments: ₱38,200 · Balances collected: ₱49,150</div>
+        </div>
+
+        <div class="section-title" style="padding-bottom:6px">By Branch</div>
+
+        <div class="branch-card">
+          <div class="branch-header">
+            <div class="branch-name">
+              <div class="branch-dot" style="background:#C68642"></div>
+              Branch 1 – Name1
+            </div>
+            <div class="branch-total">₱32,500</div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:74%"></div></div>
+          <div class="branch-stats">
+            <span><strong>18</strong> orders</span>
+            <span><strong>₱14,200</strong> DP collected</span>
+            <span><strong>3</strong> pending</span>
+          </div>
+        </div>
+
+        <div class="branch-card">
+          <div class="branch-header">
+            <div class="branch-name">
+              <div class="branch-dot" style="background:#D4836A"></div>
+              Branch 2 – Name2
+            </div>
+            <div class="branch-total">₱29,100</div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:66%;background:linear-gradient(90deg,#D4836A,#E8B4A0)"></div></div>
+          <div class="branch-stats">
+            <span><strong>14</strong> orders</span>
+            <span><strong>₱13,500</strong> DP collected</span>
+            <span><strong>5</strong> pending</span>
+          </div>
+        </div>
+
+        <div class="branch-card">
+          <div class="branch-header">
+            <div class="branch-name">
+              <div class="branch-dot" style="background:#7A9E7E"></div>
+              Branch 3 – Name3
+            </div>
+            <div class="branch-total">₱25,750</div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:58%;background:linear-gradient(90deg,#7A9E7E,#A8C4A8)"></div></div>
+          <div class="branch-stats">
+            <span><strong>11</strong> orders</span>
+            <span><strong>₱10,500</strong> DP collected</span>
+            <span><strong>2</strong> pending</span>
+          </div>
+        </div>
+
+        <div class="section-title" style="padding-bottom:6px">Outstanding Balances</div>
+        <div class="card" style="margin:0 16px 16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div style="font-size:13px;color:#888">Total unpaid balances</div>
+            <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--rose);font-weight:700">₱ 42,800</div>
+          </div>
+          <div style="height:6px;background:var(--warm);border-radius:3px;overflow:hidden">
+            <div style="width:49%;height:100%;background:linear-gradient(90deg,var(--rose),#EDA090);border-radius:3px"></div>
+          </div>
+          <div style="font-size:11px;color:#bbb;margin-top:6px">49% still uncollected</div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="nav-btn" onclick="showScreen('screen-home')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+          Home
+        </button>
+        <button class="nav-btn" onclick="showScreen('screen-orders')">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          Orders
+        </button>
+        <button class="nav-fab" onclick="showScreen('screen-neworder')">
+          <svg fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button class="nav-btn active">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          Reports
+        </button>
+        <button class="nav-btn">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          Profile
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BACK OFFICE ===== -->
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <div class="label-title">🖥️ Back Office (Web Browser)</div>
+  <div class="backoffice">
+    <!-- Top Bar -->
+    <div class="bo-topbar">
+      <div class="bo-logo">
+        <span>🎂</span>
+        <div>
+          <strong>Cake on Crate</strong>
+          <small>Back Office</small>
+        </div>
+      </div>
+      <div class="bo-user">
+        <span>Admin</span>
+        <div class="bo-avatar">A</div>
+      </div>
+    </div>
+
+    <div class="bo-body">
+      <!-- Sidebar -->
+      <div class="bo-sidebar">
+        <div class="bo-nav active">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+          Dashboard
+        </div>
+        <div class="bo-nav">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/></svg>
+          All Orders
+        </div>
+        <div class="bo-nav">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2"/><polyline points="12 6 12 12 16 14"/></svg>
+          Pending DPs
+        </div>
+        <div class="bo-nav">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10"/></svg>
+          Reports
+        </div>
+        <div class="bo-nav">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><rect x="9" y="12" width="6" height="9"/></svg>
+          Branches
+        </div>
+        <div class="bo-nav">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          Staff
+        </div>
+        <div class="bo-nav" style="margin-top:auto">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Settings
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="bo-content">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div>
+            <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--choco)">Good morning, Admin 👋</div>
+            <div style="font-size:12px;color:#999;margin-top:2px">Saturday, February 21, 2026 · All branches live</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <div style="width:8px;height:8px;border-radius:50%;background:#7A9E7E;box-shadow:0 0 0 3px rgba(122,158,126,0.2);margin-top:4px"></div>
+            <span style="font-size:12px;color:var(--sage);font-weight:600">Firebase Connected</span>
+          </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="bo-kpi-row">
+          <div class="kpi">
+            <div class="kpi-icon">📦</div>
+            <div class="kpi-val">43</div>
+            <div class="kpi-lbl">Total Orders</div>
+            <div class="kpi-delta">↑ 8 this week</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-icon">💰</div>
+            <div class="kpi-val">₱87K</div>
+            <div class="kpi-lbl">Revenue</div>
+            <div class="kpi-delta">↑ 12% vs last week</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-icon">⏳</div>
+            <div class="kpi-val">₱43K</div>
+            <div class="kpi-lbl">Outstanding</div>
+            <div class="kpi-delta" style="color:var(--rose)">↑ 10 unpaid orders</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-icon">✅</div>
+            <div class="kpi-val">31</div>
+            <div class="kpi-lbl">Completed</div>
+            <div class="kpi-delta">72% completion rate</div>
+          </div>
+        </div>
+
+        <div class="bo-two-col">
+          <!-- Branch breakdown -->
+          <div class="bo-card">
+            <h3>Revenue by Branch</h3>
+            <div class="branch-row">
+              <div class="b-dot" style="background:#C68642"></div>
+              <div class="b-name">Branch 1 – Name1</div>
+              <div class="b-bar-wrap"><div class="b-bar" style="width:74%;background:#C68642"></div></div>
+              <div class="b-val">₱32,500</div>
+            </div>
+            <div class="branch-row">
+              <div class="b-dot" style="background:#D4836A"></div>
+              <div class="b-name">Branch 2 – Name2</div>
+              <div class="b-bar-wrap"><div class="b-bar" style="width:66%;background:#D4836A"></div></div>
+              <div class="b-val">₱29,100</div>
+            </div>
+            <div class="branch-row">
+              <div class="b-dot" style="background:#7A9E7E"></div>
+              <div class="b-name">Branch 3 – Name3</div>
+              <div class="b-bar-wrap"><div class="b-bar" style="width:58%;background:#7A9E7E"></div></div>
+              <div class="b-val">₱25,750</div>
+            </div>
+
+            <div style="height:16px"></div>
+            <h3>Daily Orders (This Week)</h3>
+            <div class="mini-chart">
+              <div class="chart-col">
+                <div class="chart-bar" style="height:35px"></div>
+                <div class="chart-lbl">Mon</div>
+              </div>
+              <div class="chart-col">
+                <div class="chart-bar" style="height:50px"></div>
+                <div class="chart-lbl">Tue</div>
+              </div>
+              <div class="chart-col">
+                <div class="chart-bar" style="height:28px"></div>
+                <div class="chart-lbl">Wed</div>
+              </div>
+              <div class="chart-col">
+                <div class="chart-bar" style="height:60px"></div>
+                <div class="chart-lbl">Thu</div>
+              </div>
+              <div class="chart-col">
+                <div class="chart-bar" style="height:45px"></div>
+                <div class="chart-lbl">Fri</div>
+              </div>
+              <div class="chart-col">
+                <div class="chart-bar" style="height:65px"></div>
+                <div class="chart-lbl">Sat</div>
+              </div>
+              <div class="chart-col">
+                <div class="chart-bar" style="height:20px;opacity:0.3"></div>
+                <div class="chart-lbl">Sun</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent activity -->
+          <div class="bo-card">
+            <h3>Recent Orders — All Branches</h3>
+            <table class="bo-table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Cake</th>
+                  <th>Status</th>
+                  <th>Balance</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="customer">Maria S.</div>
+                    <span class="branch-tag">B1</span>
+                  </td>
+                  <td>Choco Truffle 6"</td>
+                  <td><span class="status-badge badge-partial" style="font-size:10px">Partial</span></td>
+                  <td style="color:var(--rose);font-weight:600">₱2,000</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="customer">Jose R.</div>
+                    <span class="branch-tag">B1</span>
+                  </td>
+                  <td>Vanilla Wedding</td>
+                  <td><span class="status-badge badge-pending" style="font-size:10px">Pending</span></td>
+                  <td style="color:var(--rose);font-weight:600">₱12,000</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="customer">Rosa D.</div>
+                    <span class="branch-tag" style="background:#FFF3CD;color:#856404">B2</span>
+                  </td>
+                  <td>Ube Overload 8"</td>
+                  <td><span class="status-badge badge-partial" style="font-size:10px">Partial</span></td>
+                  <td style="color:var(--rose);font-weight:600">₱3,500</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="customer">Ben T.</div>
+                    <span class="branch-tag" style="background:#D1F0D1;color:#2A6B2A">B3</span>
+                  </td>
+                  <td>Red Velvet 10"</td>
+                  <td><span class="status-badge badge-paid" style="font-size:10px">Paid</span></td>
+                  <td style="color:var(--sage);font-weight:600">₱0</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="customer">Lea M.</div>
+                    <span class="branch-tag" style="background:#FFF3CD;color:#856404">B2</span>
+                  </td>
+                  <td>Mango Float 6"</td>
+                  <td><span class="status-badge badge-ready" style="font-size:10px">Ready</span></td>
+                  <td style="color:var(--sage);font-weight:600">₱0</td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="text-align:center;margin-top:10px">
+              <button style="font-size:12px;color:var(--caramel);background:none;border:none;cursor:pointer;font-weight:600;font-family:'DM Sans',sans-serif">View all 43 orders →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Outstanding Summary -->
+        <div class="bo-card" style="border-left:4px solid var(--rose)">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <h3 style="margin-bottom:4px;color:var(--rose)">⚠️ Outstanding Balances</h3>
+              <div style="font-size:12px;color:#999">10 orders with unpaid balances across all branches</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-family:'Playfair Display',serif;font-size:24px;color:var(--rose);font-weight:700">₱ 42,800</div>
+              <div style="font-size:11px;color:#bbb">pending collection</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function selectChip(el) {
+    el.closest('.payment-chips').querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function updateBalance() {
+    const total = parseFloat(document.getElementById('totalPrice').value) || 0;
+    const dp = parseFloat(document.getElementById('downPayment').value) || 0;
+    const bal = Math.max(0, total - dp);
+    document.getElementById('previewTotal').textContent = '₱ ' + total.toLocaleString('en-PH', {minimumFractionDigits:2});
+    document.getElementById('previewDP').textContent = '₱ ' + dp.toLocaleString('en-PH', {minimumFractionDigits:2});
+    document.getElementById('previewBal').textContent = '₱ ' + bal.toLocaleString('en-PH', {minimumFractionDigits:2});
+  }
+
+  function saveOrder() {
+    showToast('✅ Order saved successfully!');
+    setTimeout(() => showScreen('screen-home'), 1200);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>
